@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="vk-app-id" content="ВАШ_APP_ID">
     <title>📔 Дневник мамы | Рабочая тетрадь курса</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/@vkontakte/vk-bridge@2.11.0/dist/vk-bridge.min.js"></script>
+    <script src="https://vk.com/js/api/xd_connection.js?2"></script>
     <style>
         :root {
             --primary: #4bb34b;
@@ -24,7 +27,7 @@
         }
         
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             padding: 20px;
@@ -36,7 +39,7 @@
             margin: 0 auto;
         }
         
-        /* Шапка с авторизацией */
+        /* Шапка */
         .header {
             background: white;
             border-radius: 20px;
@@ -78,11 +81,23 @@
             color: white;
             font-weight: 700;
             font-size: 20px;
+            overflow: hidden;
+        }
+        
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
         
         .user-name {
             font-weight: 600;
             font-size: 18px;
+        }
+        
+        .user-status {
+            font-size: 14px;
+            color: #666;
         }
         
         /* Статистика */
@@ -113,18 +128,6 @@
             background: linear-gradient(90deg, var(--primary), var(--secondary));
         }
         
-        .stat-card.danger::before {
-            background: linear-gradient(90deg, var(--danger), #c82333);
-        }
-        
-        .stat-card.warning::before {
-            background: linear-gradient(90deg, var(--warning), #e0a800);
-        }
-        
-        .stat-card.success::before {
-            background: linear-gradient(90deg, var(--success), #218838);
-        }
-        
         .stat-card .number {
             font-size: 32px;
             font-weight: 700;
@@ -136,20 +139,6 @@
         .stat-card .label {
             font-size: 14px;
             color: #666;
-        }
-        
-        .stat-card .trend {
-            font-size: 12px;
-            margin-top: 5px;
-            display: block;
-        }
-        
-        .trend.up {
-            color: var(--success);
-        }
-        
-        .trend.down {
-            color: var(--danger);
         }
         
         /* Основной контент */
@@ -166,7 +155,7 @@
             }
         }
         
-        /* Левая колонка - Задания и записи */
+        /* Левая колонка */
         .left-column {
             display: flex;
             flex-direction: column;
@@ -188,10 +177,6 @@
             display: flex;
             align-items: center;
             gap: 10px;
-        }
-        
-        .task-card h2 i {
-            font-size: 24px;
         }
         
         .task-content {
@@ -251,15 +236,6 @@
         .btn-outline:hover {
             background: var(--secondary);
             color: white;
-        }
-        
-        .btn-danger {
-            background: var(--danger);
-            color: white;
-        }
-        
-        .btn-danger:hover {
-            background: #c82333;
         }
         
         /* Новая запись */
@@ -359,7 +335,7 @@
             color: var(--primary);
         }
         
-        /* Правая колонка - Статистика и бейджи */
+        /* Правая колонка */
         .right-column {
             display: flex;
             flex-direction: column;
@@ -382,7 +358,7 @@
             gap: 10px;
         }
         
-        /* График настроения */
+        /* График */
         .chart-container {
             height: 250px;
             margin-top: 20px;
@@ -569,45 +545,6 @@
             background: #138496;
         }
         
-        /* Модальное окно для экспорта */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.7);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        .modal.show {
-            display: flex;
-        }
-        
-        .modal-content {
-            background: white;
-            border-radius: 20px;
-            padding: 30px;
-            max-width: 500px;
-            width: 90%;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-        }
-        
-        .modal h3 {
-            margin-bottom: 20px;
-            color: var(--dark);
-        }
-        
-        .modal-buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-            justify-content: flex-end;
-        }
-        
         /* Адаптивность */
         @media (max-width: 768px) {
             .header {
@@ -650,47 +587,22 @@
             animation: fadeIn 0.5s;
         }
         
-        /* Напоминание */
-        .reminder-banner {
-            background: linear-gradient(135deg, var(--warning), #e0a800);
-            color: white;
-            padding: 15px;
-            border-radius: 15px;
-            margin-bottom: 20px;
+        /* Статус загрузки */
+        .loading {
             text-align: center;
-            font-weight: 600;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-        
-        .reminder-banner button {
-            margin-top: 10px;
-            background: white;
-            color: var(--warning);
-            font-weight: 700;
-        }
-        
-        /* VK авторизация */
-        .vk-auth {
-            background: #0077ff;
+            padding: 40px;
             color: white;
-            padding: 12px 25px;
+            font-size: 18px;
+        }
+        
+        /* Сообщение об ошибке */
+        .error-message {
+            background: #f8d7da;
+            border-left: 5px solid #dc3545;
+            padding: 15px;
             border-radius: 10px;
-            text-decoration: none;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            transition: all 0.3s;
-        }
-        
-        .vk-auth:hover {
-            background: #0066cc;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 119, 255, 0.4);
-        }
-        
-        .vk-icon {
-            font-size: 20px;
+            margin-bottom: 20px;
+            color: #721c24;
         }
     </style>
 </head>
@@ -703,45 +615,34 @@
                 <p>Рабочая тетрадь для курсов | Фиксируйте наблюдения и прогресс</p>
             </div>
             <div class="user-info">
-                <div class="user-avatar">А</div>
+                <div class="user-avatar" id="userAvatar">👤</div>
                 <div>
-                    <div class="user-name">Анна</div>
-                    <div style="font-size: 14px; color: #666;">Куратор курса</div>
+                    <div class="user-name" id="userName">Гость</div>
+                    <div class="user-status" id="userStatus">Загрузка...</div>
                 </div>
-                <a href="#" class="vk-auth">
-                    <span class="vk-icon">✓</span> ВКонтакте
-                </a>
             </div>
         </div>
         
-        <!-- Напоминание -->
-        <div class="reminder-banner fade-in">
-            ⏰ Напоминание: Вы не писали в дневник 2 дня! Не забудьте сделать запись сегодня.
-            <button onclick="document.getElementById('entryForm').scrollIntoView({behavior: 'smooth'})">
-                Написать запись сейчас
-            </button>
-        </div>
+        <!-- Сообщения -->
+        <div id="errorMessage" class="error-message" style="display:none;"></div>
         
         <!-- Статистика -->
         <div class="stats">
-            <div class="stat-card success">
-                <span class="number" id="totalEntries">12</span>
+            <div class="stat-card">
+                <span class="number" id="totalEntries">0</span>
                 <span class="label">Записей</span>
-                <span class="trend up">↑ +3 за неделю</span>
-            </div>
-            <div class="stat-card warning">
-                <span class="number" id="streakDays">5</span>
-                <span class="label">Дней подряд</span>
-                <span class="trend up">🔥 2 дня до бейджа!</span>
             </div>
             <div class="stat-card">
-                <span class="number" id="totalWords">1,245</span>
+                <span class="number" id="streakDays">0</span>
+                <span class="label">Дней подряд</span>
+            </div>
+            <div class="stat-card">
+                <span class="number" id="totalWords">0</span>
                 <span class="label">Слов написано</span>
             </div>
             <div class="stat-card">
                 <span class="number">🎯</span>
                 <span class="label">Курс: Осознанное материнство</span>
-                <span class="trend">Неделя 3 из 8</span>
             </div>
         </div>
         
@@ -821,20 +722,10 @@
                 <div class="entries-list fade-in">
                     <h2>
                         <span>📚 Мои записи</span>
-                        <button class="btn btn-outline" onclick="exportDiary()">
-                            📥 Экспорт
-                        </button>
                     </h2>
                     
-                    <div class="entries-filter">
-                        <button class="filter-btn active">Все</button>
-                        <button class="filter-btn">Сегодня</button>
-                        <button class="filter-btn">Настроение: 😍</button>
-                        <button class="filter-btn">Тег: Эмоции</button>
-                    </div>
-                    
-                    <div id="entriesContainer">
-                        <!-- Записи будут здесь -->
+                    <div id="entriesContainer" class="loading">
+                        Загрузка записей...
                     </div>
                 </div>
             </div>
@@ -875,116 +766,69 @@
                         </div>
                     </div>
                 </div>
-                
-                <!-- Быстрые действия -->
-                <div class="sidebar-card fade-in">
-                    <h2>⚡ Быстрые действия</h2>
-                    <div style="display: grid; gap: 10px; margin-top: 15px;">
-                        <button class="btn btn-primary" style="width: 100%;" onclick="quickEntry('Радость дня')">
-                            🌟 Записать радость
-                        </button>
-                        <button class="btn btn-outline" style="width: 100%;" onclick="quickEntry('Благодарность')">
-                            🙏 Записать благодарность
-                        </button>
-                        <button class="btn btn-outline" style="width: 100%;" onclick="showShareModal()">
-                            📢 Поделиться в группе
-                        </button>
-                        <button class="btn btn-outline" style="width: 100%;" onclick="setReminder()">
-                            ⏰ Настроить напоминания
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Модальное окно экспорта -->
-    <div id="exportModal" class="modal">
-        <div class="modal-content">
-            <h3>📤 Экспорт дневника</h3>
-            <p>Выберите формат для экспорта ваших записей:</p>
-            <div style="display: grid; gap: 10px; margin-top: 20px;">
-                <button class="btn btn-primary" style="width: 100%;">
-                    📄 PDF документ
-                </button>
-                <button class="btn btn-outline" style="width: 100%;">
-                    📧 Отправить на почту
-                </button>
-                <button class="btn btn-outline" style="width: 100%;">
-                    💾 Сохранить на устройство
-                </button>
-            </div>
-            <div class="modal-buttons">
-                <button class="btn btn-danger" onclick="closeModal('exportModal')">
-                    Отмена
-                </button>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Модальное окно напоминаний -->
-    <div id="reminderModal" class="modal">
-        <div class="modal-content">
-            <h3>⏰ Настройка напоминаний</h3>
-            <p>Выберите удобное время для напоминаний о ведении дневника:</p>
-            <div style="margin-top: 20px;">
-                <label style="display: block; margin-bottom: 10px; font-weight: 600;">
-                    Время напоминания:
-                </label>
-                <select style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #e0e0e0;">
-                    <option>09:00</option>
-                    <option>12:00</option>
-                    <option selected>19:00</option>
-                    <option>21:00</option>
-                </select>
-            </div>
-            <div style="margin-top: 15px;">
-                <label style="display: flex; align-items: center; gap: 10px;">
-                    <input type="checkbox" checked> Получать напоминания в личные сообщения ВКонтакте
-                </label>
-            </div>
-            <div class="modal-buttons">
-                <button class="btn btn-danger" onclick="closeModal('reminderModal')">
-                    Отмена
-                </button>
-                <button class="btn btn-primary" onclick="saveReminder()">
-                    Сохранить настройки
-                </button>
             </div>
         </div>
     </div>
 
     <script>
         // Глобальные переменные
-        let entries = JSON.parse(localStorage.getItem('momDiaryEntries')) || [
-            {
-                id: 1,
-                date: '5 февраля 2026',
-                title: 'Первый день курса!',
-                content: 'Сегодня начала вести дневник. Поняла, как много мелких радостей я упускаю в повседневной суете. Ребёнок улыбнулся во сне — это было так трогательно. Хочу учиться замечать такие моменты чаще.',
-                mood: '😍',
-                tags: ['эмоции', 'прогресс'],
-                shared: false,
-                timestamp: '2026-02-05T10:00:00'
-            },
-            {
-                id: 2,
-                date: '6 февраля 2026',
-                title: 'Маленькая победа',
-                content: 'Сегодня впервые за неделю удалось выделить 15 минут только для себя. Попила чай спокойно, без суеты. Это было настоящее блаженство!',
-                mood: '🙂',
-                tags: ['здоровье', 'цели'],
-                shared: true,
-                timestamp: '2026-02-06T18:30:00'
-            }
-        ];
-        
+        let entries = [];
         let selectedMood = 3;
         let selectedTags = ['эмоции'];
         let moodChart = null;
+        let vkUserId = null;
+        let vkUserInfo = null;
         
-        // Инициализация при загрузке
-        document.addEventListener('DOMContentLoaded', function() {
+        // VK Bridge инициализация
+        async function initVK() {
+            try {
+                console.log('Инициализация VK Bridge...');
+                
+                // Проверяем, запущено ли приложение внутри ВКонтакте
+                const isVK = typeof vkBridge !== 'undefined';
+                
+                if (isVK) {
+                    console.log('Приложение запущено внутри ВКонтакте');
+                    
+                    // Получаем информацию о пользователе
+                    vkUserInfo = await vkBridge.send('VKWebAppGetUserInfo');
+                    vkUserId = vkUserInfo.id;
+                    
+                    // Обновляем интерфейс
+                    document.getElementById('userName').textContent = vkUserInfo.first_name;
+                    document.getElementById('userStatus').textContent = 'В сети';
+                    
+                    if (vkUserInfo.photo_200) {
+                        document.getElementById('userAvatar').innerHTML = 
+                            `<img src="${vkUserInfo.photo_200}" alt="Аватар">`;
+                    }
+                    
+                    // Загружаем записи из хранилища ВК
+                    await loadEntriesFromVK();
+                    
+                    console.log('VK инициализирован успешно');
+                } else {
+                    console.log('Приложение запущено в браузере (не ВКонтакте)');
+                    document.getElementById('userStatus').textContent = 'Тестовый режим';
+                    
+                    // Загружаем записи из localStorage для тестирования
+                    loadEntriesFromLocalStorage();
+                }
+                
+                // Инициализируем интерфейс
+                initUI();
+                
+            } catch (error) {
+                console.error('Ошибка инициализации VK:', error);
+                showError('Не удалось загрузить приложение. Попробуйте обновить страницу.');
+                // Загружаем в тестовом режиме
+                loadEntriesFromLocalStorage();
+                initUI();
+            }
+        }
+        
+        // Инициализация интерфейса
+        function initUI() {
             // Обработчики настроения
             document.querySelectorAll('.mood-btn').forEach(btn => {
                 btn.addEventListener('click', function() {
@@ -1020,68 +864,145 @@
             // Сохранение записи
             document.getElementById('entryForm').addEventListener('submit', function(e) {
                 e.preventDefault();
-                
-                const title = document.getElementById('title').value;
-                const content = document.getElementById('content').value;
-                const mood = document.getElementById('mood').value;
-                const tags = document.getElementById('tags').value.split(',').filter(t => t);
-                
-                const moodEmojis = { '1': '😢', '2': '😟', '3': '😐', '4': '🙂', '5': '😍' };
-                
-                const newEntry = {
-                    id: Date.now(),
-                    date: new Date().toLocaleDateString('ru-RU', { 
-                        day: 'numeric', 
-                        month: 'long', 
-                        year: 'numeric' 
-                    }),
-                    title: title,
-                    content: content,
-                    mood: moodEmojis[mood],
-                    tags: tags,
-                    shared: false,
-                    timestamp: new Date().toISOString()
-                };
-                
-                entries.unshift(newEntry);
-                localStorage.setItem('momDiaryEntries', JSON.stringify(entries));
-                
-                // Очищаем форму
-                this.reset();
-                document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
-                document.querySelector('.mood-btn[data-mood="3"]').classList.add('active');
-                selectedMood = 3;
-                document.getElementById('mood').value = '3';
-                
-                document.querySelectorAll('.tag-btn.active').forEach(btn => {
-                    btn.classList.remove('active');
-                });
-                selectedTags = [];
-                document.querySelector('.tag-btn[data-tag="эмоции"]').classList.add('active');
-                selectedTags.push('эмоции');
-                document.getElementById('tags').value = 'эмоции';
-                
-                // Обновляем список и статистику
-                renderEntries();
-                updateStats();
-                updateChart();
-                
-                alert('✅ Запись сохранена!');
-                
-                // Прокручиваем к записям
-                document.querySelector('.entries-list').scrollIntoView({ behavior: 'smooth' });
+                saveEntry();
             });
             
-            // Инициализация
-            renderEntries();
-            updateStats();
+            // Инициализируем график
             initChart();
             
-            // Убираем напоминание через 10 секунд
-            setTimeout(() => {
-                document.querySelector('.reminder-banner').style.display = 'none';
-            }, 10000);
-        });
+            // Обновляем статистику
+            updateStats();
+        }
+        
+        // Сохранение записи
+        async function saveEntry() {
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+            const mood = document.getElementById('mood').value;
+            const tags = document.getElementById('tags').value.split(',').filter(t => t);
+            
+            const moodEmojis = { '1': '😢', '2': '😟', '3': '😐', '4': '🙂', '5': '😍' };
+            
+            const newEntry = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('ru-RU', { 
+                    day: 'numeric', 
+                    month: 'long', 
+                    year: 'numeric' 
+                }),
+                title: title,
+                content: content,
+                mood: moodEmojis[mood],
+                tags: tags,
+                shared: false,
+                timestamp: new Date().toISOString()
+            };
+            
+            entries.unshift(newEntry);
+            
+            // Сохраняем в зависимости от среды
+            if (vkUserId) {
+                await saveEntriesToVK();
+            } else {
+                saveEntriesToLocalStorage();
+            }
+            
+            // Очищаем форму
+            document.getElementById('entryForm').reset();
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.mood-btn[data-mood="3"]').classList.add('active');
+            selectedMood = 3;
+            document.getElementById('mood').value = '3';
+            
+            document.querySelectorAll('.tag-btn.active').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            selectedTags = [];
+            document.querySelector('.tag-btn[data-tag="эмоции"]').classList.add('active');
+            selectedTags.push('эмоции');
+            document.getElementById('tags').value = 'эмоции';
+            
+            // Обновляем интерфейс
+            renderEntries();
+            updateStats();
+            updateChart();
+            
+            alert('✅ Запись сохранена!');
+        }
+        
+        // Загрузка записей из хранилища ВК
+        async function loadEntriesFromVK() {
+            if (!vkUserId) return;
+            
+            try {
+                const storageKey = `diary_entries_${vkUserId}`;
+                const data = await vkBridge.send('VKWebAppStorageGet', {
+                    keys: [storageKey]
+                });
+                
+                if (data.keys[0] && data.keys[0].value) {
+                    entries = JSON.parse(data.keys[0].value);
+                    console.log('Записи загружены из ВК:', entries.length);
+                } else {
+                    entries = [];
+                    console.log('Нет записей в ВК, создаём пустой массив');
+                }
+                
+                renderEntries();
+            } catch (error) {
+                console.error('Ошибка загрузки записей из ВК:', error);
+                showError('Не удалось загрузить записи. Попробуйте позже.');
+            }
+        }
+        
+        // Сохранение записей в хранилище ВК
+        async function saveEntriesToVK() {
+            if (!vkUserId) return;
+            
+            try {
+                const storageKey = `diary_entries_${vkUserId}`;
+                // Сохраняем только последние 100 записей
+                const entriesToSave = entries.slice(0, 100);
+                
+                await vkBridge.send('VKWebAppStorageSet', {
+                    key: storageKey,
+                    value: JSON.stringify(entriesToSave)
+                });
+                
+                console.log('Записи сохранены в ВК:', entriesToSave.length);
+            } catch (error) {
+                console.error('Ошибка сохранения записей в ВК:', error);
+                showError('Не удалось сохранить запись. Попробуйте ещё раз.');
+            }
+        }
+        
+        // Загрузка записей из localStorage (для тестирования)
+        function loadEntriesFromLocalStorage() {
+            const saved = localStorage.getItem('momDiaryEntries');
+            if (saved) {
+                entries = JSON.parse(saved);
+            } else {
+                // Демо-данные для первого запуска
+                entries = [
+                    {
+                        id: 1,
+                        date: '5 февраля 2026',
+                        title: 'Первый день курса!',
+                        content: 'Сегодня начала вести дневник. Поняла, как много мелких радостей я упускаю в повседневной суете. Ребёнок улыбнулся во сне — это было так трогательно. Хочу учиться замечать такие моменты чаще.',
+                        mood: '😍',
+                        tags: ['эмоции', 'прогресс'],
+                        shared: false,
+                        timestamp: '2026-02-05T10:00:00'
+                    }
+                ];
+            }
+            renderEntries();
+        }
+        
+        // Сохранение записей в localStorage (для тестирования)
+        function saveEntriesToLocalStorage() {
+            localStorage.setItem('momDiaryEntries', JSON.stringify(entries));
+        }
         
         // Отображение записей
         function renderEntries() {
@@ -1124,10 +1045,16 @@
         }
         
         // Удаление записи
-        function deleteEntry(id) {
+        async function deleteEntry(id) {
             if (confirm('Вы уверены, что хотите удалить эту запись?')) {
                 entries = entries.filter(entry => entry.id !== id);
-                localStorage.setItem('momDiaryEntries', JSON.stringify(entries));
+                
+                if (vkUserId) {
+                    await saveEntriesToVK();
+                } else {
+                    saveEntriesToLocalStorage();
+                }
+                
                 renderEntries();
                 updateStats();
                 updateChart();
@@ -1136,18 +1063,20 @@
         
         // Редактирование записи
         function editEntry(id) {
-            const entry = entries.find(e => e.id === id);
-            if (entry) {
-                alert('✏️ Функция редактирования в разработке. Скоро будет доступна!');
-            }
+            alert('✏️ Функция редактирования в разработке. Скоро будет доступна!');
         }
         
-        // Поделиться записью в группе
+        // Поделиться записью
         function shareEntry(id) {
             const entry = entries.find(e => e.id === id);
             if (entry) {
                 entry.shared = !entry.shared;
-                localStorage.setItem('momDiaryEntries', JSON.stringify(entries));
+                
+                if (vkUserId) {
+                    saveEntriesToVK();
+                } else {
+                    saveEntriesToLocalStorage();
+                }
                 
                 if (entry.shared) {
                     alert('✅ Запись опубликована в закрытой группе курса!\nДругие участницы могут поддержать вас комментариями.');
@@ -1159,28 +1088,7 @@
             }
         }
         
-        // Быстрая запись
-        function quickEntry(type) {
-            let title = '';
-            let content = '';
-            
-            if (type === 'Радость дня') {
-                title = 'Момент радости';
-                content = 'Сегодня меня порадовало...';
-            } else if (type === 'Благодарность') {
-                title = 'За что я благодарна';
-                content = 'Сегодня я благодарна за...';
-            }
-            
-            document.getElementById('title').value = title;
-            document.getElementById('content').value = content;
-            document.querySelector('.mood-btn[data-mood="4"]').click();
-            
-            // Прокручиваем к форме
-            document.getElementById('entryForm').scrollIntoView({ behavior: 'smooth' });
-        }
-        
-        // Открыть запись для задания
+        // Быстрая запись для задания
         function openTaskEntry() {
             document.getElementById('title').value = 'Ответ на задание: Момент радости';
             document.getElementById('content').value = 'Сегодня меня порадовало...\n\n(Опишите момент подробно, что вы чувствовали, видели, слышали)';
@@ -1196,32 +1104,6 @@
                 document.querySelector('.task-card').style.display = 'none';
                 alert('⏭️ Задание пропущено. Вы сможете вернуться к нему позже.');
             }
-        }
-        
-        // Экспорт дневника
-        function exportDiary() {
-            document.getElementById('exportModal').classList.add('show');
-        }
-        
-        // Настроить напоминания
-        function setReminder() {
-            document.getElementById('reminderModal').classList.add('show');
-        }
-        
-        // Сохранить настройки напоминаний
-        function saveReminder() {
-            alert('⏰ Напоминания настроены!\nВы будете получать уведомления в 19:00 каждый день.');
-            closeModal('reminderModal');
-        }
-        
-        // Поделиться в группе (быстрое действие)
-        function showShareModal() {
-            alert('📢 Чтобы поделиться записью в группе:\n1. Откройте нужную запись\n2. Нажмите кнопку "Поделиться"\n3. Запись появится в закрытой группе курса');
-        }
-        
-        // Закрыть модальное окно
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.remove('show');
         }
         
         // Обновление статистики
@@ -1250,7 +1132,6 @@
             const data = [];
             const moodValues = { '😢': 1, '😟': 2, '😐': 3, '🙂': 4, '😍': 5 };
             
-            // Создаём данные за последние 30 дней
             for (let i = 29; i >= 0; i--) {
                 const date = new Date();
                 date.setDate(date.getDate() - i);
@@ -1263,7 +1144,7 @@
             
             moodChart = new Chart(ctx, {
                 type: 'line',
-                data: {
+                 {
                     labels: labels,
                     datasets: [{
                         label: 'Настроение',
@@ -1318,7 +1199,6 @@
         // Обновление графика
         function updateChart() {
             if (moodChart) {
-                // Обновляем данные (в реальном приложении здесь будут реальные данные)
                 moodChart.data.datasets[0].data = moodChart.data.datasets[0].data.map(() => 
                     Math.floor(Math.random() * 5) + 1
                 );
@@ -1326,19 +1206,22 @@
             }
         }
         
-        // VK Mini App инициализация (заглушка для демо)
-        function initVKMiniApp() {
-            console.log('VK Mini App initialized');
-            // В реальном приложении здесь будет:
-            // VK.init(...)
-            // VK.WebApp.getUserInfo(...)
+        // Показать ошибку
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            
+            // Скрыть через 5 секунд
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
         }
         
-        // Бот для записей (заглушка)
-        function initBot() {
-            console.log('Telegram/VK Bot initialized');
-            // В реальном приложении здесь будет интеграция с ботом
-        }
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            initVK();
+        });
     </script>
 </body>
 </html>
